@@ -1,7 +1,7 @@
 ﻿<!DOCTYPE html>
 <html>
 <head>
-  <title>Price Updates</title>
+  <title>实时价格更新</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/5.0.11/signalr.min.js"></script>
   <style>
     body {
@@ -23,7 +23,7 @@
 </head>
 <body>
   <div>
-    <h1>Real-Time Price Updates</h1>
+    <h1>实时价格更新</h1>
     <ul id="prices"></ul>
   </div>
   <script type="text/javascript">
@@ -47,7 +47,7 @@
     });
 
     connection.start().then(() => {
-      console.log("Connected to SignalR hub");
+      console.log("已连接到 SignalR 集线器");
     }).catch(err => console.error(err.toString()));
   </script>
 </body>

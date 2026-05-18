@@ -9,71 +9,71 @@ namespace FinancialPriceService
 		private readonly ILogger<WebSocketConnectionManager> _logger;
 
 		/// <summary>
-		/// Initializes a new instance of the <see cref="WebSocketConnectionManager"/> class.
+		/// 初始化 <see cref="WebSocketConnectionManager"/> 类的新实例。
 		/// </summary>
-		/// <param name="logger">An instance of <see cref="ILogger{WebSocketConnectionManager}"/> for logging.</param>
+		/// <param name="logger">用于日志记录的 <see cref="ILogger{WebSocketConnectionManager}"/> 实例。</param>
 		public WebSocketConnectionManager(ILogger<WebSocketConnectionManager> logger)
 		{
 			_logger = logger;
 		}
 
 		/// <summary>
-		/// Handles a WebSocket connection and manages it within the application.
+		/// 处理 WebSocket 连接并在应用程序中管理它。
 		/// </summary>
-		/// <param name="context">The HTTP context of the WebSocket connection.</param>
-		/// <param name="webSocket">The WebSocket instance to be managed.</param>
-		/// <returns>A task that represents the asynchronous handling of the WebSocket connection.</returns>
+		/// <param name="context">WebSocket 连接的 HTTP 上下文。</param>
+		/// <param name="webSocket">要管理的 WebSocket 实例。</param>
+		/// <returns>表示异步处理 WebSocket 连接的任务。</returns>
 		public async Task HandleWebSocketConnection(HttpContext context, WebSocket webSocket)
 		{
-			// Generate a unique connection ID
+			// 生成唯一的连接 ID
 			var connectionId = Guid.NewGuid().ToString();
 
-			// Add the new WebSocket connection to the connections dictionary
+			// 将新的 WebSocket 连接添加到连接字典中
 			_connections.TryAdd(connectionId, webSocket);
 
-			// Log the establishment of the WebSocket connection
-			_logger.LogInformation($"WebSocket connection established: {connectionId}");
+			// 记录 WebSocket 连接的建立
+			_logger.LogInformation($"WebSocket 连接已建立: {connectionId}");
 
-			// Prepare a buffer for receiving data from the WebSocket
+			// 准备接收数据的缓冲区
 			var buffer = new byte[1024 * 4];
 
-			// Receive the initial data from the WebSocket
+			// 从 WebSocket 接收初始数据
 			var result = await webSocket.ReceiveAsync(new ArraySegment<byte>(buffer), CancellationToken.None);
 
-			// Continue receiving data until the WebSocket connection is closed
+			// 持续接收数据直到 WebSocket 连接关闭
 			while (!result.CloseStatus.HasValue)
 			{
-				// Receive more data from the WebSocket
+				// 从 WebSocket 接收更多数据
 				result = await webSocket.ReceiveAsync(new ArraySegment<byte>(buffer), CancellationToken.None);
 			}
 
-			// Remove the WebSocket connection from the connections dictionary
+			// 从连接字典中移除该 WebSocket 连接
 			_connections.TryRemove(connectionId, out _);
 
-			// Close the WebSocket connection
+			// 关闭 WebSocket 连接
 			await webSocket.CloseAsync(result.CloseStatus.Value, result.CloseStatusDescription, CancellationToken.None);
 
-			// Log the closure of the WebSocket connection
-			_logger.LogInformation($"WebSocket connection closed: {connectionId}");
+			// 记录 WebSocket 连接的关闭
+			_logger.LogInformation($"WebSocket 连接已关闭: {connectionId}");
 		}
 
 		/// <summary>
-		/// Broadcasts a message to all currently open WebSocket connections.
+		/// 向所有当前打开的 WebSocket 连接广播消息。
 		/// </summary>
-		/// <param name="message">The message to be broadcasted.</param>
-		/// <returns>A task that represents the asynchronous broadcast operation.</returns>
+		/// <param name="message">要广播的消息。</param>
+		/// <returns>表示异步广播操作的任务。</returns>
 		public async Task BroadcastMessage(string message)
 		{
-			// Convert the message to a byte array using UTF-8 encoding
+			// 使用 UTF-8 编码将消息转换为字节数组
 			var buffer = System.Text.Encoding.UTF8.GetBytes(message);
 
-			// Iterate through all the WebSocket connections and send them through the broadcast
+			// 遍历所有 WebSocket 连接并发送广播
 			foreach (var connection in _connections.Values)
 			{
-				// Check if the connection is open
+				// 检查连接是否处于打开状态
 				if (connection.State == WebSocketState.Open)
 				{
-					// Send the message to the WebSocket connection
+					// 向 WebSocket 连接发送消息
 					await connection.SendAsync(new ArraySegment<byte>(buffer), WebSocketMessageType.Text, true, CancellationToken.None);
 				}
 			}

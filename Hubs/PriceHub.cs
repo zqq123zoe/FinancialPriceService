@@ -7,25 +7,25 @@ namespace FinancialPriceService.Hubs
 		private readonly PriceStore _priceStore;
 
 		/// <summary>
-		/// Initializes a new instance of the <see cref="PriceHub"/> class.
+		/// 初始化 <see cref="PriceHub"/> 类的新实例。
 		/// </summary>
-		/// <param name="priceStore">An instance of <see cref="PriceStore"/> used to retrieve prices.</param>
+		/// <param name="priceStore">用于检索价格的 <see cref="PriceStore"/> 实例。</param>
 		public PriceHub(PriceStore priceStore)
 		{
 			_priceStore = priceStore;
 		}
 
 		/// <summary>
-		/// Subscribes to the price updates for a specific instrument.
+		/// 订阅指定金融工具的价格更新。
 		/// </summary>
-		/// <param name="instrument">The identifier of the instrument for which to subscribe.</param>
-		/// <returns>A task that represents the asynchronous operation.</returns>
+		/// <param name="instrument">要订阅的金融工具标识符。</param>
+		/// <returns>表示异步操作的任务。</returns>
 		public async Task Subscribe(string instrument)
 		{
-			// Check if the price store has the price for the specified instrument
+			// 检查价格存储中是否有指定金融工具的价格
 			if (_priceStore.TryGetPrice(instrument, out var price))
 			{
-				// If the price exists, send it to the caller using SignalR's SendAsync method
+				// 如果价格存在，通过 SignalR 的 SendAsync 方法发送给调用者
 				await Clients.Caller.SendAsync("ReceivePriceUpdate", instrument, price);
 			}
 		}

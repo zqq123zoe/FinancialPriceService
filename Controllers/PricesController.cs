@@ -9,16 +9,18 @@ namespace FinancialPriceService.Controllers
 		private readonly PriceStore _priceStore;
 
 		/// <summary>
-		/// Initializes a new instance of the <see cref="PricesController"/> class.
+		/// 初始化 <see cref="PricesController"/> 类的新实例。
 		/// </summary>
-		/// <param name="priceStore">An instance of <see cref="PriceStore"/> used to retrieve instrument prices.</param>
+		/// <param name="priceStore">用于检索金融工具价格的 <see cref="PriceStore"/> 实例。</param>
 		public PricesController(PriceStore priceStore)
 		{
 			_priceStore = priceStore;
-		}       /// <summary>
-				/// Retrieves a list of all available instruments.
-				/// </summary>
-				/// <returns>An <see cref="IActionResult"/> containing a list of instruments.</returns>
+		}
+
+		/// <summary>
+		/// 获取所有可用金融工具的列表。
+		/// </summary>
+		/// <returns>包含金融工具列表的 <see cref="IActionResult"/>。</returns>
 		[HttpGet("instruments")]
 		public IActionResult GetInstruments()
 		{
@@ -27,25 +29,25 @@ namespace FinancialPriceService.Controllers
 		}
 
 		/// <summary>
-		/// Retrieves the current price of a specific instrument.
+		/// 获取指定金融工具的当前价格。
 		/// </summary>
-		/// <param name="instrument">The unique identifier of the instrument.</param>
+		/// <param name="instrument">金融工具的唯一标识符。</param>
 		/// <returns>
-		/// An <see cref="IActionResult"/> containing the current price of the instrument.
-		/// If the instrument is not found or no data is available, a <see cref="NotFoundResult"/> is returned.
+		/// 包含金融工具当前价格的 <see cref="IActionResult"/>。
+		/// 如果找不到该工具或没有可用数据，则返回 <see cref="NotFoundResult"/>。
 		/// </returns>
 		[HttpGet("currentprice/{instrument}")]
 		public IActionResult GetCurrentPrice(string instrument)
 		{
-			// Try to get the price of the instrument from the store
+			// 尝试从存储中获取金融工具的价格
 			if (_priceStore.TryGetPrice(instrument, out var price))
 			{
-				// If the price is found, return it as a JSON object
+				// 如果找到价格，则作为 JSON 对象返回
 				return Ok(new { Instrument = instrument, Price = price });
 			}
 
-			// If the price is not found, return a NotFoundResult with a custom error message
-			return NotFound(new { Message = "Instrument not found or no data available" });
+			// 如果未找到价格，则返回 NotFoundResult 及自定义错误消息
+			return NotFound(new { Message = "未找到该金融工具或没有可用数据" });
 		}
 	}
 }

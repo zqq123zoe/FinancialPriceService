@@ -7,30 +7,30 @@ namespace FinancialPriceService
 		private readonly ConcurrentDictionary<string, decimal> _prices = new();
 
 		/// <summary>
-		/// Updates the price of a specific instrument in the store.
+		/// 更新指定金融工具的价格。
 		/// </summary>
-		/// <param name="instrument">The identifier of the instrument.</param>
-		/// <param name="price">The new price of the instrument.</param>
+		/// <param name="instrument">金融工具标识符。</param>
+		/// <param name="price">该金融工具的新价格。</param>
 		public void UpdatePrice(string instrument, decimal price)
 		{
 			_prices[instrument] = price;
 		}
 
 		/// <summary>
-		/// Tries to get the price of a specific instrument from the store.
+		/// 尝试从存储中获取指定金融工具的价格。
 		/// </summary>
-		/// <param name="instrument">The identifier of the instrument.</param>
-		/// <param name="price">When this method returns, contains the price of the instrument if the instrument is found, or zero if not found. This parameter is passed uninitialized.</param>
-		/// <returns>True if the price of the instrument was successfully retrieved; otherwise, false.</returns>
+		/// <param name="instrument">金融工具标识符。</param>
+		/// <param name="price">该方法返回时，如果找到该工具则包含其价格，否则为零。此参数未经过初始化。</param>
+		/// <returns>如果成功获取到金融工具的价格，则为 true；否则为 false。</returns>
 		public bool TryGetPrice(string instrument, out decimal price)
 		{
 			return _prices.TryGetValue(instrument, out price);
 		}
 
 		/// <summary>
-		/// Retrieves a collection of instrument identifiers stored in the price store.
+		/// 获取价格存储中所有金融工具标识符的集合。
 		/// </summary>
-		/// <returns>An enumerable collection of instrument identifiers.</returns>
+		/// <returns>金融工具标识符的可枚举集合。</returns>
 		public IEnumerable<string> GetInstruments()
 		{
 			return _prices.Keys;

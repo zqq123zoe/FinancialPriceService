@@ -6,14 +6,14 @@ using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// 添加服务到容器中
 builder.Services.AddControllers();
 builder.Services.AddLogging(config =>
 {
 	config.AddConsole();
 });
 
-// Configure DI for application services
+// 配置应用程序服务的依赖注入
 builder.Services.AddSingleton<WebSocketConnectionManager>();
 builder.Services.AddSingleton<PriceStore>();
 builder.Services.AddHostedService<BinanceWebSocketService>();
@@ -21,16 +21,16 @@ builder.Services.AddSignalR();
 
 builder.Services.AddSwaggerGen(c =>
 {
-	c.SwaggerDoc("v1", new OpenApiInfo { Title = "Financial Price Service API", Version = "v1" });
+	c.SwaggerDoc("v1", new OpenApiInfo { Title = "金融价格服务 API", Version = "v1" });
 });
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// 配置 HTTP 请求管道
 if (app.Environment.IsDevelopment())
 {
 	app.UseSwagger();
-	app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "Financial Price Service API v1"));
+	app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "金融价格服务 API v1"));
 }
 
 app.UseWebSockets();
